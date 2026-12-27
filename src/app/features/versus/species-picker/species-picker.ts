@@ -6,6 +6,7 @@ import {
   input,
   model,
   signal,
+  untracked,
   viewChild,
 } from "@angular/core";
 import type { Especie } from "../../../core/models";
@@ -46,12 +47,15 @@ export class SpeciesPicker {
   constructor() {
     // Mantém o texto do campo em sincronia quando a espécie muda por fora
     // (estado salvo, importação, duplicar card etc.).
+    // Só reage à espécie selecionada; a query é lida dentro de untracked para
+    // que digitar um termo parcial (sem espécie escolhida ainda) não seja
+    // apagado pelo efeito — quem atualiza a query durante a digitação é aoDigitar().
     effect(() => {
       const selecionada = this.selecionada();
       const nome = selecionada ? selecionada.name : "";
-      if (this.query() !== nome && (!this.aberto() || !selecionada)) {
-        this.query.set(nome);
-      }
+      untracked(() => {
+        if (this.query() !== nome) this.query.set(nome);
+      });
     });
   }
 
