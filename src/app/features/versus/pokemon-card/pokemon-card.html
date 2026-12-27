@@ -1,0 +1,165 @@
+<article class="card" [class.sem-especie]="!especie()">
+  <header class="topo">
+    <span class="pos" title="Posição no Versus">{{ posicao() + 1 }}</span>
+    <div class="acoes">
+      <button type="button" class="ic" title="Duplicar card" aria-label="Duplicar card" (click)="duplicar()">⧉</button>
+      <button type="button" class="ic perigo" title="Remover card" aria-label="Remover card" (click)="remover()">✕</button>
+    </div>
+  </header>
+
+  <app-species-picker
+    [species]="card().species"
+    (speciesChange)="aoEscolherEspecie($event)"
+  />
+
+  @if (especie(); as sp) {
+    <div class="meta">
+      <span class="num">{{ numTexto() }}</span>
+      <span class="tipos">
+        @for (t of tipos(); track t.nome) {
+          <i class="tipo" [style.background]="t.cor">{{ t.rotulo }}</i>
+        }
+      </span>
+      <span class="base-total" title="Soma dos stats base">Base {{ sp.baseTotal }}</span>
+      <button
+        type="button"
+        class="shiny-btn"
+        [class.on]="card().shiny"
+        [attr.aria-pressed]="card().shiny"
+        title="Shiny: aplica o bônus do tier de shiny da espécie"
+        (click)="alternarShiny()"
+      >
+        ★ Shiny
+      </button>
+    </div>
+
+    @if (mostrarSelos()) {
+      <div class="selos">
+        @if (seloForca(); as selo) {
+          <span class="selo" [class.shiny]="card().shiny">{{ selo }}</span>
+        }
+        @if (forcaTexto(); as f) {
+          <span class="selo forca" title="Multiplicador de força aplicado">Força ×{{ f }}</span>
+        }
+      </div>
+    }
+
+    <div class="base-stats" title="Stats base da espécie">
+      @for (b of baseItens(); track b.stat) {
+        <span><b>{{ b.label }}</b> {{ b.valor }}</span>
+      }
+    </div>
+  }
+
+  <div class="linha-iv">
+    <span class="qualidade" [style.color]="banda().cor" [style.borderColor]="banda().cor">
+      IV {{ ivPct() }}% · {{ banda().nome }}
+    </span>
+    @if (!ivLock()) {
+      <span class="presets" title="Preencher todos os IVs">
+        <button type="button" (click)="aplicarPresetIv(31)">31</button>
+        <button type="button" (click)="aplicarPresetIv(0)">0</button>
+        <button type="button" title="Piso de IV dos shiny no jogo (12)" (click)="aplicarPresetIv(12)">12★</button>
+      </span>
+    }
+  </div>
+
+  @if (ivLock()) {
+    <div class="ivs-travados">
+      @for (s of stats; track s) {
+        <span><b>{{ labels[s] }}</b> {{ card().ivs[s] }}</span>
+      }
+      <em>IVs travados para todos (use os campos globais acima)</em>
+    </div>
+  } @else {
+    <app-iv-inputs [valores]="card().ivs" (valoresChange)="aoMudarIvs($event)" />
+  }
+
+  <div class="linha-nat">
+    <label [for]="'nat-' + card().id">Natureza</label>
+    <select [id]="'nat-' + card().id" [value]="card().natureza" (change)="aoMudarNatureza($event)">
+      @for (n of opcoesNatureza(); track n.valor) {
+        <option [value]="n.valor" [selected]="n.valor === card().natureza">{{ n.texto }}</option>
+      }
+    </select>
+    <span class="dica">{{ naturezaHint() }}</span>
+  </div>
+
+  <details class="avancado">
+    <summary>Avançado · EVs, item e bônus</summary>
+    <div class="av-corpo">
+      <div class="av-cab">
+        <span>EVs</span>
+        <small>{{ evTotalTexto() }} / 510 · o jogo usa ⌊EV/3⌋</small>
+      </div>
+      <app-iv-inputs
+        [valores]="card().evs"
+        (valoresChange)="aoMudarEvs($event)"
+        [max]="252"
+        [totalMax]="510"
+        [inteiro]="false"
+      />
+      <div class="av-grade">
+        <label>
+          Item X-Vitality (% HP)
+          <input
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            inputmode="decimal"
+            [value]="card().itemHpPct"
+            (change)="aoMudarItemHp($event)"
+            (focus)="selecionar($event)"
+          />
+        </label>
+        <label>
+          Vida X (multiplicador de HP)
+          <input
+            type="number"
+            min="1"
+            step="0.01"
+            inputmode="decimal"
+            [value]="card().vidaX"
+            (change)="aoMudarVidaX($event)"
+            (focus)="selecionar($event)"
+          />
+        </label>
+        <label>
+          Força
+          <select [value]="card().forcaModo" (change)="aoMudarForcaModo($event)">
+            <option value="auto" [selected]="card().forcaModo === 'auto'">Automática (shiny/boss)</option>
+            <option value="manual" [selected]="card().forcaModo === 'manual'">Manual (×)</option>
+          </select>
+        </label>
+        @if (card().forcaModo === "manual") {
+          <label>
+            Força manual (×)
+            <input
+              type="number"
+              min="0"
+              max="10"
+              step="0.01"
+              inputmode="decimal"
+              [value]="card().forcaManual"
+              (change)="aoMudarForcaManual($event)"
+              (focus)="selecionar($event)"
+            />
+          </label>
+        }
+      </div>
+      <p class="nota">Força multiplica HP/Atk/Def/SpA/SpD e não altera Speed.</p>
+    </div>
+  </details>
+
+  @if (miniStats(); as m) {
+    <footer class="mini-stats">
+      @for (s of m.itens; track s.label) {
+        <span><b>{{ s.label }}</b> {{ s.texto }}</span>
+      }
+      <span class="total"><b>Total</b> {{ m.total }}</span>
+    </footer>
+  } @else {
+    <footer class="mini-stats vazio">Escolha uma espécie para calcular os atributos.</footer>
+  }
+</article>

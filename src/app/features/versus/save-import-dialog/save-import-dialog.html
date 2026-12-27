@@ -1,0 +1,103 @@
+<div class="overlay" (click)="aoClicarFundo($event)">
+  <section
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-importar-save"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="cab">
+      <div>
+        <h2 id="titulo-importar-save">Importar do save do jogo</h2>
+        <p>
+          Cole o conteúdo de <code>localStorage["pokeidle.&lt;id&gt;"]</code> ou
+          <button type="button" class="link" (click)="abrirArquivo()">abra um arquivo .json</button>.
+        </p>
+      </div>
+      <button type="button" class="fechar" aria-label="Fechar" (click)="fechar.emit()">✕</button>
+    </header>
+
+    @if (erroArquivo(); as erro) {
+      <p class="erro">{{ erro }}</p>
+    }
+
+    <textarea
+      class="entrada"
+      spellcheck="false"
+      aria-label="JSON do save do jogo"
+      placeholder='{"equipe":[{"nome":"Staryu","nivel":82,"ivs":{"hp":17,...}}],"pc":[...]}'
+      [value]="texto()"
+      (input)="aoColar($event)"
+    ></textarea>
+
+    @if (status(); as st) {
+      <p class="status" role="status">{{ st }}</p>
+    }
+
+    @if (analise(); as a) {
+      @if (!a.ok) {
+        <p class="erro">{{ a.erro }}</p>
+      } @else if (todos().length === 0) {
+        <p class="erro">
+          Nenhum pokémon reconhecido no save.
+          @if (a.ignorados > 0) {
+            <span>({{ a.ignorados }} ignorado(s))</span>
+          }
+        </p>
+      } @else {
+        <div class="resumo">
+          <span>
+            <b>{{ todos().length }}</b> pokémon(s) reconhecido(s)
+            @if (a.ignorados > 0) {
+              <small>· {{ a.ignorados }} ignorado(s)</small>
+            }
+          </span>
+          <button type="button" class="btn btn-primario" (click)="adicionarTodos()">
+            Adicionar todos ({{ filtrados().length }})
+          </button>
+        </div>
+
+        <input
+          type="search"
+          class="filtro"
+          placeholder="Filtrar por nome ou número..."
+          aria-label="Filtrar pokémons do save"
+          [value]="filtro()"
+          (input)="aoFiltrar($event)"
+        />
+
+        <ul class="lista">
+          @for (m of filtrados(); track m.key) {
+            <li>
+              <span class="origem" [class.pc]="m.origem === 'pc'">
+                {{ m.origem === "equipe" ? "Time" : "PC" }}
+              </span>
+              <span class="p-nome">
+                @if (m.shiny) {
+                  <i class="estrela" title="Shiny">★</i>
+                }
+                {{ m.especie.name }}
+                <small>#{{ m.especie.num }}</small>
+              </span>
+              <span class="p-info">
+                Nv {{ m.nivelOriginal }} · IV {{ m.ivPct }}% · {{ m.natureza }}
+              </span>
+              @if (m.itemHpPct > 0) {
+                <span class="p-item" title="Bônus de HP do item X-Vitality">+{{ m.itemHpPct }}% HP</span>
+              }
+              <button type="button" class="btn btn-mini" (click)="adicionar(m)">Adicionar</button>
+            </li>
+          } @empty {
+            <li class="vazia">Nenhum pokémon com esse filtro.</li>
+          }
+        </ul>
+      }
+    }
+
+    <p class="rodape">
+      Os pokémons entram com IVs, EVs, natureza, shiny e item do save. O nível do
+      Versus é o único da tela (o nível original é ignorado) e a trava global de IVs
+      é desligada ao adicionar.
+    </p>
+  </section>
+</div>

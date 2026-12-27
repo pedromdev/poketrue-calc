@@ -1,0 +1,36 @@
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th class="col-poke">Pokémon</th>
+        @for (c of colunas; track c.key) {
+          <th [class.col-total]="c.key === 'total'">{{ c.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of linhas(); track linha.id) {
+        <tr>
+          <th class="col-poke" scope="row">
+            <span class="pk-nome">
+              @if (linha.shiny) {
+                <i class="estrela" title="Shiny">★</i>
+              }
+              {{ linha.nome }}
+            </span>
+            <span class="pk-sub">
+              #{{ linha.numTxt }} · {{ linha.natureza }} ·
+              <b [style.color]="linha.bandaCor">IV {{ linha.ivPct }}% {{ linha.bandaNome }}</b>
+            </span>
+          </th>
+          @for (cel of linha.celulas; track cel.stat) {
+            <td [class.melhor]="cel.melhor" [class.col-total]="cel.stat === 'total'">
+              <span class="valor">{{ cel.texto }}</span>
+              <span class="barra" aria-hidden="true"><i [style.width.%]="cel.pct"></i></span>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

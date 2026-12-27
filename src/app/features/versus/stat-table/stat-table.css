@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.tabela-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  box-shadow: var(--shadow);
+}
+
+.tabela {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+}
+
+thead th {
+  padding: 11px 12px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+thead th.col-poke {
+  text-align: left;
+  padding-left: 16px;
+}
+
+.col-total {
+  background: rgba(138, 92, 236, 0.07);
+}
+
+tbody th.col-poke {
+  text-align: left;
+  padding: 11px 14px 11px 16px;
+  min-width: 230px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pk-nome {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.estrela {
+  color: #ffd75e;
+  font-style: normal;
+}
+
+.pk-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.pk-sub b {
+  font-weight: 800;
+}
+
+tbody td {
+  padding: 10px 12px;
+  text-align: right;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 1px solid var(--line-soft);
+  min-width: 82px;
+}
+
+.valor {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.barra {
+  display: block;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.barra i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  opacity: 0.75;
+}
+
+td.melhor .valor {
+  color: #ffd75e;
+}
+
+td.melhor .valor::after {
+  content: " ▲";
+  font-size: 9px;
+  vertical-align: middle;
+}
+
+td.melhor .barra i {
+  background: linear-gradient(90deg, #f0b93e, #ffd75e);
+  opacity: 1;
+}
+
+td.col-total .valor {
+  font-size: 15px;
+  font-weight: 800;
+}

@@ -1,0 +1,176 @@
+<div class="pagina">
+  <header class="cabecalho">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="19" fill="#8a5cec" />
+          <path d="M13 32h38" stroke="#0a0b14" stroke-width="5" />
+          <circle cx="32" cy="32" r="6.5" fill="#fff" />
+          <circle cx="32" cy="32" r="2.8" fill="#6d3fd1" />
+        </svg>
+      </span>
+      <div>
+        <h1>PokeTrue <span>Calc</span></h1>
+        <p>Calculadora de status e tela Versus · {{ totalEspecies }} espécies na base</p>
+      </div>
+    </div>
+
+    <div class="acoes-topo">
+      <button type="button" class="btn" (click)="abrirImportar()">Importar save do jogo</button>
+      <button type="button" class="btn" (click)="importar()">Importar JSON</button>
+      <button type="button" class="btn" (click)="exportar()">Exportar JSON</button>
+      <button
+        type="button"
+        class="btn"
+        [class.btn-perigo]="pedindoLimpar()"
+        (click)="limpar()"
+      >
+        {{ pedindoLimpar() ? "Confirmar limpeza?" : "Limpar" }}
+      </button>
+    </div>
+  </header>
+
+  <section class="barra" aria-label="Configurações do Versus">
+    <div class="barra-linha">
+      <label class="nivel" for="nivel-versus">
+        <span>Nível único <small>aplicado a todos</small></span>
+        <input
+          id="nivel-versus"
+          type="number"
+          min="1"
+          max="9999"
+          step="1"
+          inputmode="numeric"
+          [value]="store.level()"
+          (change)="aoMudarNivel($event)"
+          (focus)="selecionar($event)"
+        />
+      </label>
+
+      <button
+        type="button"
+        class="trava"
+        [class.on]="store.ivLock()"
+        [attr.aria-pressed]="store.ivLock()"
+        (click)="alternarTrava()"
+      >
+        <span class="trava-ic" aria-hidden="true">{{ store.ivLock() ? "🔒" : "🔓" }}</span>
+        <span class="trava-txt">
+          <b>Travar IVs para todos</b>
+          <small>{{
+            store.ivLock()
+              ? "Os mesmos 6 IVs valem para todos os cards"
+              : "Cada card tem os seus próprios IVs"
+          }}</small>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primario adicionar"
+        [disabled]="!podeAdicionar()"
+        [title]="podeAdicionar() ? 'Adicionar um card ao Versus' : 'Limite de ' + maxCards + ' cards atingido'"
+        (click)="adicionarCard()"
+      >
+        + Adicionar Pokémon
+      </button>
+      <span class="contador" title="Cards no Versus">{{ totalCards() }} / {{ maxCards }}</span>
+    </div>
+
+    @if (store.ivLock()) {
+      <div class="barra-global">
+        <div class="global-cab">
+          <b>IVs globais (0–31)</b>
+          <span class="presets">
+            <button type="button" (click)="presetGlobal(31)">31 em tudo</button>
+            <button type="button" (click)="presetGlobal(0)">0 em tudo</button>
+            <button type="button" title="Piso de IV dos shiny no jogo (12)" (click)="presetGlobal(12)">
+              Piso shiny (12)
+            </button>
+          </span>
+        </div>
+        <app-iv-inputs
+          [valores]="store.globalIvs()"
+          (valoresChange)="aoMudarGlobalIvs($event)"
+        />
+      </div>
+    }
+  </section>
+
+  <main class="conteudo">
+    @if (cardsView().length > 0) {
+      <section class="grade" aria-label="Pokémons do Versus">
+        @for (v of cardsView(); track v.card.id; let i = $index) {
+          <app-pokemon-card
+            [card]="v.card"
+            [especie]="v.especie"
+            [resultado]="v.resultado"
+            [ivLock]="store.ivLock()"
+            [posicao]="i"
+          />
+        }
+      </section>
+    } @else {
+      <section class="vazio-grave">
+        <h2>Nenhum pokémon no Versus</h2>
+        <p>Adicione pokémons, escolha as espécies e compare os atributos no mesmo nível.</p>
+        <button type="button" class="btn btn-primario" (click)="adicionarCard()">
+          + Adicionar Pokémon
+        </button>
+      </section>
+    }
+
+    @if (temResultados()) {
+      <section class="resultados" aria-label="Resultados">
+        <div class="res-titulo">
+          <h2>Comparação no nível {{ store.level() }}</h2>
+          <span>
+            {{ store.cardsCalculados().length }} pokémon(s) · melhor valor de cada coluna em destaque
+          </span>
+        </div>
+        <app-stat-table [itens]="store.cardsCalculados()" />
+      </section>
+    } @else if (cardsView().length > 0) {
+      <p class="dica-resultado">Escolha uma espécie em pelo menos um card para ver a comparação.</p>
+    }
+
+    <details class="como">
+      <summary>Como os atributos são calculados</summary>
+      <div class="como-corpo">
+        <p>
+          Fórmulas idênticas às de <code>batalha.js</code> do PokeTrue. Os IVs são
+          individuais (0–31 por atributo); o “IV %” exibido é apenas a média dos seis.
+        </p>
+        <ul>
+          <li>
+            <b>HP</b> = round((⌊(2·base + 3·IV + ⌊EV/3⌋)·nível/100⌋ + nível + 10) × 6),
+            depois × força × (1 + bônus do item X-Vitality) e × vidaX (se maior que 1).
+          </li>
+          <li>
+            <b>Atk / Def / SpA / SpD</b> = round(⌊(⌊(2·base + 3·IV + ⌊EV/3⌋)·nível/100⌋ + 5) × natureza⌋ × força).
+          </li>
+          <li>
+            <b>Speed</b> usa a mesma conta, mas <b>não</b> recebe o multiplicador de força.
+          </li>
+          <li>
+            <b>Natureza</b>: ×1,1 no atributo que sobe e ×0,9 no que desce (neutras ×1).
+          </li>
+          <li>
+            <b>Força automática</b>: shiny usa o tier de shiny da espécie (assets/tiers.json);
+            espécie boss não-shiny recebe +40%. EV máximo 252 por atributo e 510 no total.
+          </li>
+        </ul>
+      </div>
+    </details>
+  </main>
+
+  @if (mostrarImportar()) {
+    <app-save-import-dialog (fechar)="mostrarImportar.set(false)" />
+  }
+
+  @if (toast(); as t) {
+    <div class="toast" [class.erro]="t.tipo === 'erro'" [class.info]="t.tipo === 'info'" role="status">
+      {{ t.texto }}
+    </div>
+  }
+</div>

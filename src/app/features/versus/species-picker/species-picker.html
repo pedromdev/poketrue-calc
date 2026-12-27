@@ -1,0 +1,58 @@
+<div class="picker">
+  <div class="campo" [class.aberto]="aberto()">
+    <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </svg>
+    <input
+      #entrada
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      spellcheck="false"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="aberto()"
+      [attr.aria-activedescendant]="aberto() && resultados().length ? 'sp-op-' + ativo() : null"
+      [placeholder]="placeholder()"
+      [value]="query()"
+      (input)="aoDigitar($event)"
+      (focus)="aoFocar($event)"
+      (blur)="aoSair()"
+      (keydown)="aoTeclar($event)"
+    />
+    @if (query()) {
+      <button type="button" class="limpar" title="Limpar espécie" (mousedown)="impedirBlur($event)" (click)="limpar()">
+        ✕
+      </button>
+    }
+  </div>
+
+  @if (aberto()) {
+    <ul class="lista" role="listbox">
+      @for (item of resultados(); track item.especie.name; let i = $index) {
+        <li
+          [id]="'sp-op-' + i"
+          role="option"
+          [attr.aria-selected]="item.especie.name === species()"
+          class="item"
+          [class.ativo]="i === ativo()"
+          [class.sel]="item.especie.name === species()"
+          (mousedown)="impedirBlur($event)"
+          (mouseenter)="ativo.set(i)"
+          (click)="escolher(item)"
+        >
+          <span class="num">{{ item.num }}</span>
+          <span class="nome">{{ item.especie.name }}</span>
+          <span class="tipos">
+            @for (t of item.tipos; track t.nome) {
+              <i [style.background]="t.cor">{{ t.rotulo }}</i>
+            }
+          </span>
+          <span class="total" title="Soma dos stats base">{{ item.especie.baseTotal }}</span>
+        </li>
+      } @empty {
+        <li class="vazio">Nenhuma espécie encontrada.</li>
+      }
+    </ul>
+  }
+</div>

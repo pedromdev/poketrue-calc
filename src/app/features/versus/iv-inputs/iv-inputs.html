@@ -1,0 +1,19 @@
+<div class="ivs">
+  @for (stat of stats; track stat) {
+    <label class="iv">
+      <span>{{ labels[stat] }}</span>
+      <input
+        type="number"
+        [attr.inputmode]="modoTeclado()"
+        [min]="0"
+        [max]="max()"
+        [step]="passo()"
+        [disabled]="desabilitado()"
+        [value]="textos()[stat]"
+        (input)="aoDigitar(stat, $event)"
+        (blur)="aoSair(stat, $event)"
+        (focus)="selecionar($event)"
+      />
+    </label>
+  }
+</div>
