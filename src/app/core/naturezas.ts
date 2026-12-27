@@ -60,3 +60,25 @@ export function efeitoNatureza(natureza: Natureza): string {
 export function ehNatureza(valor: unknown): valor is Natureza {
   return typeof valor === "string" && (LISTA_NATUREZAS as readonly string[]).includes(valor);
 }
+
+const normalizar = (texto: string): string =>
+  texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+/**
+ * Busca de natureza para o combobox: aceita nome parcial ("ada"), efeito
+ * ("atk", "spa", "+spe") ou "neutra". Sem termo devolve as 25 naturezas.
+ */
+export function buscarNaturezas(termo: string): Natureza[] {
+  const q = normalizar(termo);
+  if (!q) return [...LISTA_NATUREZAS];
+  return LISTA_NATUREZAS.filter(
+    (n) =>
+      normalizar(n).includes(q) ||
+      normalizar(descreverNatureza(n)).includes(q) ||
+      normalizar(efeitoNatureza(n)).includes(q),
+  );
+}

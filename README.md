@@ -34,6 +34,12 @@ Hashs SHA-256 de cada release ficam anexados como `SHA256SUMS-linux.txt` e `SHA2
 
 ![IVs globais travados para todos os cards](docs/screenshots/ivs-travados.png)
 
+### Natureza pesquisável
+
+Digite para filtrar por nome ou por efeito (ex.: `atk`, `spa`, `neutra`):
+
+![Combobox de natureza filtrando por atk](docs/screenshots/natureza.png)
+
 ### Importar do save do jogo
 
 ![Diálogo de importação do save do PokeTrue](docs/screenshots/importar-save.png)
@@ -48,6 +54,7 @@ Hashs SHA-256 de cada release ficam anexados como `SHA256SUMS-linux.txt` e `SHA2
 - **Tela Versus**:
   - nível único aplicado a todos os cards;
   - N cards (até 50) com busca de espécie por nome ou número;
+  - natureza pesquisável: digite para filtrar por nome ou efeito (ex.: `atk`, `spa`, `spe`, `neutra`), com setas/Enter ou clique;
   - **travar IVs para todos** (um conjunto global de 6 IVs) ou IVs individuais por card;
   - atalhos de IV: 31, 0 e piso shiny (12);
   - **Avançado** colapsável por card: EVs (0–252 por stat, máx. 510 no total, decimais), bônus de HP do item X-Vitality (%), Vida X, força automática ou manual;
@@ -119,6 +126,7 @@ src/app/features/versus/
   versus-page/                  tela principal
   pokemon-card/                 card de edição
   species-picker/               autocomplete de espécies
+  nature-picker/                combobox pesquisável de natureza
   iv-inputs/                    campos de 6 stats (IV/EV) com clamp
   stat-table/                   tabela comparativa
   save-import-dialog/           importação do save do jogo

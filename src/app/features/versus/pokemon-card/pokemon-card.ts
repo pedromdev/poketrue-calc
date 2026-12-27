@@ -3,25 +3,22 @@ import {
   STAT_KEYS,
   STAT_LABELS,
   type Especie,
+  type Natureza,
   type ResultadoCalculo,
   type Stats,
   type VersusCard,
 } from "../../../core/models";
 import { notaIv, qualidade, somaStats } from "../../../core/calc";
-import {
-  LISTA_NATUREZAS,
-  descreverNatureza,
-  efeitoNatureza,
-  ehNatureza,
-} from "../../../core/naturezas";
+import { efeitoNatureza } from "../../../core/naturezas";
 import { corTipo, rotuloTipo } from "../../../data/species";
 import { VersusStore } from "../store/versus.store";
 import { IvInputs } from "../iv-inputs/iv-inputs";
+import { NaturePicker } from "../nature-picker/nature-picker";
 import { SpeciesPicker } from "../species-picker/species-picker";
 
 @Component({
   selector: "app-pokemon-card",
-  imports: [SpeciesPicker, IvInputs],
+  imports: [SpeciesPicker, IvInputs, NaturePicker],
   templateUrl: "./pokemon-card.html",
   styleUrl: "./pokemon-card.css",
 })
@@ -55,9 +52,6 @@ export class PokemonCard {
     return sp ? STAT_KEYS.map((stat) => ({ stat, label: STAT_LABELS[stat], valor: sp.base[stat] })) : [];
   });
 
-  protected readonly opcoesNatureza = computed(() =>
-    LISTA_NATUREZAS.map((n) => ({ valor: n, texto: descreverNatureza(n) })),
-  );
   protected readonly naturezaHint = computed(() => efeitoNatureza(this.card().natureza));
   protected readonly evTotalTexto = computed(() =>
     somaStats(this.card().evs).toLocaleString("pt-BR", { maximumFractionDigits: 2 }),
@@ -129,9 +123,8 @@ export class PokemonCard {
     this.store.setIvPreset(this.card().id, valor);
   }
 
-  protected aoMudarNatureza(ev: Event): void {
-    const valor = (ev.target as HTMLSelectElement).value;
-    if (ehNatureza(valor)) this.store.setNature(this.card().id, valor);
+  protected aoMudarNatureza(natureza: Natureza): void {
+    this.store.setNature(this.card().id, natureza);
   }
 
   protected alternarShiny(): void {

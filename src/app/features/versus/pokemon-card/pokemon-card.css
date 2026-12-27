@@ -258,11 +258,10 @@
   letter-spacing: 0.05em;
 }
 
-.linha-nat select {
+.linha-nat app-nature-picker {
   flex: 1;
   min-width: 0;
-  padding: 6px 8px;
-  font-size: 12px;
+  max-width: 220px;
 }
 
 .dica {

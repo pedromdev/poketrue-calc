@@ -1,6 +1,6 @@
 [package]
 name = "poketrue-calc"
-version = "0.1.1"
+version = "0.2.0"
 description = "Calculadora de status e tela Versus para PokeTrue"
 authors = ["pedromdev"]
 edition = "2024"

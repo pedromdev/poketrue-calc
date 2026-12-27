@@ -1,0 +1,140 @@
+:host {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+
+.picker {
+  position: relative;
+}
+
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--input-bg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.campo:focus-within,
+.campo.aberto {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.campo input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 6px 0;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+.campo input:focus {
+  box-shadow: none;
+}
+
+.seta {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--muted-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.campo.aberto .seta {
+  transform: rotate(180deg);
+  stroke: var(--accent);
+}
+
+.lista {
+  position: absolute;
+  z-index: 45;
+  top: calc(100% + 4px);
+  left: 0;
+  width: max(100%, 264px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.item.ativo {
+  background: rgba(138, 92, 236, 0.18);
+}
+
+.item.sel .nome {
+  color: #c9b6ff;
+}
+
+.nome {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.efeitos {
+  display: inline-flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.efeitos i {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.efeitos .up {
+  color: #9af0bd;
+  background: rgba(95, 211, 138, 0.14);
+  border: 1px solid rgba(95, 211, 138, 0.32);
+}
+
+.efeitos .down {
+  color: #ffb3bb;
+  background: rgba(255, 107, 122, 0.12);
+  border: 1px solid rgba(255, 107, 122, 0.32);
+}
+
+.efeitos .neutra {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+}
+
+.vazio {
+  padding: 10px;
+  font-size: 12px;
+  color: var(--muted-2);
+  text-align: center;
+}

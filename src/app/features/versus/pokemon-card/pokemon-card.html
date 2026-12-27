@@ -77,11 +77,11 @@
 
   <div class="linha-nat">
     <label [for]="'nat-' + card().id">Natureza</label>
-    <select [id]="'nat-' + card().id" [value]="card().natureza" (change)="aoMudarNatureza($event)">
-      @for (n of opcoesNatureza(); track n.valor) {
-        <option [value]="n.valor" [selected]="n.valor === card().natureza">{{ n.texto }}</option>
-      }
-    </select>
+    <app-nature-picker
+      [inputId]="'nat-' + card().id"
+      [natureza]="card().natureza"
+      (naturezaChange)="aoMudarNatureza($event)"
+    />
     <span class="dica">{{ naturezaHint() }}</span>
   </div>
 

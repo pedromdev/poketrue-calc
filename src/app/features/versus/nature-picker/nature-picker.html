@@ -1,0 +1,55 @@
+<div class="picker">
+  <div class="campo" [class.aberto]="aberto()">
+    <input
+      #entrada
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      spellcheck="false"
+      aria-autocomplete="list"
+      aria-label="Natureza"
+      [id]="inputId()"
+      [attr.aria-expanded]="aberto()"
+      [attr.aria-activedescendant]="aberto() && resultados().length ? 'nat-op-' + ativo() : null"
+      placeholder="Digite a natureza ou efeito..."
+      [value]="query()"
+      (input)="aoDigitar($event)"
+      (focus)="aoFocar($event)"
+      (blur)="aoSair()"
+      (keydown)="aoTeclar($event)"
+    />
+    <svg class="seta" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </div>
+
+  @if (aberto()) {
+    <ul class="lista" role="listbox" aria-label="Naturezas">
+      @for (item of resultados(); track item.valor; let i = $index) {
+        <li
+          [id]="'nat-op-' + i"
+          role="option"
+          [attr.aria-selected]="item.valor === natureza()"
+          class="item"
+          [class.ativo]="i === ativo()"
+          [class.sel]="item.valor === natureza()"
+          (mousedown)="impedirBlur($event)"
+          (mouseenter)="ativo.set(i)"
+          (click)="escolher(item)"
+        >
+          <span class="nome">{{ item.valor }}</span>
+          <span class="efeitos">
+            @if (item.positivo && item.negativo) {
+              <i class="up">+{{ item.positivo }}</i>
+              <i class="down">−{{ item.negativo }}</i>
+            } @else {
+              <i class="neutra">Neutra</i>
+            }
+          </span>
+        </li>
+      } @empty {
+        <li class="vazio">Nenhuma natureza encontrada.</li>
+      }
+    </ul>
+  }
+</div>
